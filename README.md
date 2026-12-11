@@ -1,5 +1,7 @@
 # Tuxedo-Go
 
+[![CI](https://github.com/aivarsk/tuxedo-go/workflows/CI/badge.svg)](https://github.com/aivarsk/tuxedo-go)
+
 Go bindings for writing Oracle Tuxedo clients and servers, in the same
 spirit as [tuxedo-python](https://github.com/aivarsk/tuxedo-python):
 the XATMI "good parts" as native Go values, without writing C.
@@ -143,6 +145,14 @@ func main() {
 
 A service method can also return `(any, int32, int)` for `(data, rcode, appret)`.
 Lifecycle methods `Tpsvrinit([]string) int` and `Tpsvrdone()` are optional.
+
+## CI
+
+Push and pull-request builds run the unit tests and the end-to-end
+demo against Fuxedo across a Go version matrix, plus Oracle Tuxedo
+12.2.2 and 22.1 from prebuilt trees hosted in the private
+`aivarsk/tuxedo-installers` repository. Fetching those assets requires
+a read-only token secret named `INSTALLERS_TOKEN`.
 
 ## License
 

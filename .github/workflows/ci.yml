@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.22", "1.25"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go ${{ matrix.go }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+
+      - name: Fetch and build Fuxedo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential autoconf automake \
+            libtool pkg-config libssl-dev
+          git clone --depth 1 https://github.com/fuxedo/fuxedo.git /tmp/fuxedo
+          cd /tmp/fuxedo
+          ./autogen.sh
+          ./configure --prefix=/tmp/fuxinst
+          make -j"$(nproc)"
+          make install
+        timeout-minutes: 15
+
+      - name: Run unit tests against Fuxedo
+        run: |
+          export TUXDIR=/tmp/fuxinst
+          make check
+
+      - name: Run end-to-end demo against Fuxedo
+        run: |
+          export TUXDIR=/tmp/fuxinst
+          ./demo/run.sh
+        timeout-minutes: 10
+
+  oracle:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "12.2.2"
+            asset: tuxedo-12.2.2-prebuilt.tar.gz
+            needs-nsl: ""
+          - name: "22.1"
+            asset: tuxedo-22.1-prebuilt.tar.gz
+            needs-nsl: "yes"
+    name: Oracle Tuxedo ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install 22.1 dependencies
+        if: matrix.needs-nsl != ''
+        run: sudo apt-get update && sudo apt-get install -y libnsl2 libtirpc-dev
+
+      - name: Fetch the prebuilt Oracle Tuxedo tree
+        env:
+          GH_TOKEN: ${{ secrets.INSTALLERS_TOKEN }}
+        run: |
+          gh release download oracle-tuxedo \
+            --repo aivarsk/tuxedo-installers \
+            --pattern "${{ matrix.asset }}" --clobber --dir /tmp
+          mkdir -p "$HOME/oracle"
+          tar xzf "/tmp/${{ matrix.asset }}" -C "$HOME/oracle"
+          TUXDIR=$(echo "$HOME"/oracle/tuxedo*)
+          echo "TUXDIR=$TUXDIR" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: make check
+
+      - name: Run end-to-end demo
+        run: ./demo/run.sh
+        timeout-minutes: 15
