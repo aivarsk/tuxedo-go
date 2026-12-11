@@ -38,16 +38,16 @@ int tux_get_tperrno(void) {
   return tperrno;
 }
 
-void tux_advertise(const char *name) {
-  tpadvertise((char *)name, tuxGoSvc);
+int tux_advertise(const char *name) {
+  return tpadvertise((char *)name, tuxGoSvc);
 }
 
-void tux_advertisex(const char *name, long flags) {
-  tpadvertisex((char *)name, tuxGoSvc, flags);
+int tux_advertisex(const char *name, long flags) {
+  return tpadvertisex((char *)name, tuxGoSvc, flags);
 }
 
-void tux_unadvertise(const char *name) {
-  tpunadvertise((char *)name);
+int tux_unadvertise(const char *name) {
+  return tpunadvertise((char *)name);
 }
 
 void tux_return(int rcode, long appret, char *data, long len,

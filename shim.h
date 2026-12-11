@@ -12,9 +12,9 @@ int tux_run_server(int argc, char **argv);
 int tux_get_tperrno(void);
 void tux_clear_tperrno(void);
 char *tux_tpalloc_type(const char *type);
-void tux_advertise(const char *name);
-void tux_advertisex(const char *name, long flags);
-void tux_unadvertise(const char *name);
+int tux_advertise(const char *name);
+int tux_advertisex(const char *name, long flags);
+int tux_unadvertise(const char *name);
 void tux_return(int rcode, long appret, char *data, long len, TPSVCINFO *svcinfo);
 
 #endif

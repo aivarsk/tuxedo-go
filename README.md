@@ -10,13 +10,17 @@ the XATMI "good parts" as native Go values, without writing C.
 - FML32 buffers as maps, with nested buffers and multiple occurrences
 - `/Q` queues: `Tpenqueue`, `Tpdequeue` with `Qctl`
 - Administration: `Tpadmcall` and `.TMIB`
+- Resource manager: `Tpopen`, `Tpclose`
 
 ## Supported platforms
 
 Builds against Oracle Tuxedo 12.2.x and 22.1, and against
-[Fuxedo](https://fuxedo.io). Verified on Linux with Go 1.22+ and GCC
-via cgo. Oracle Tuxedo itself runs on Linux, IBM AIX, and Oracle
-Solaris; AIX and Solaris builds are unverified until tested there.
+[Fuxedo](https://fuxedo.io). Unit tests and the end-to-end demo
+(STRING and FML32 calls, transactions, async calls, /Q queues, and
+.TMIB) pass on Oracle Tuxedo 12.2.2, Oracle Tuxedo 22.1, and Fuxedo.
+Verified on Linux with Go 1.22+ and GCC via cgo. Oracle Tuxedo also
+runs on IBM AIX and Oracle Solaris; those builds are unverified here
+until tested on those systems.
 
 ## Fuxedo: the open source alternative
 
@@ -68,6 +72,10 @@ CGO_CFLAGS="-I$TUXDIR/include" \
 CGO_LDFLAGS="-L$TUXDIR/lib -Wl,-rpath,$TUXDIR/lib" \
   go build ./...
 ```
+
+On Oracle Tuxedo 22.1, add `-ltirpc` to `CGO_LDFLAGS` (`libtux.so`
+there depends on it; the Makefile adds it automatically when
+`$TUXDIR/lib/libtirpc.so` exists).
 
 ## Client example
 

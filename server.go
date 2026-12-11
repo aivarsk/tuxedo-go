@@ -74,8 +74,7 @@ func Tpadvertise(name string) error {
 	cname := C.CString(name)
 	defer freeC(cname)
 	C.tux_clear_tperrno()
-	C.tux_advertise(cname)
-	if C.tux_get_tperrno() != 0 {
+	if C.tux_advertise(cname) == -1 {
 		return atmiError()
 	}
 	return nil
@@ -85,15 +84,22 @@ func Tpadvertise(name string) error {
 func Tpadvertisex(name string, flags int64) error {
 	cname := C.CString(name)
 	defer freeC(cname)
-	C.tux_advertisex(cname, C.long(flags))
+	C.tux_clear_tperrno()
+	if C.tux_advertisex(cname, C.long(flags)) == -1 {
+		return atmiError()
+	}
 	return nil
 }
 
 // Tpunadvertise withdraws a service advertisement.
-func Tpunadvertise(name string) {
+func Tpunadvertise(name string) error {
 	cname := C.CString(name)
 	defer freeC(cname)
-	C.tux_unadvertise(cname)
+	C.tux_clear_tperrno()
+	if C.tux_unadvertise(cname) == -1 {
+		return atmiError()
+	}
+	return nil
 }
 
 func cArgvToStrings(argc C.int, argv **C.char) []string {

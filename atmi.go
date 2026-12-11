@@ -1,7 +1,7 @@
 package tuxedo
 
 /*
-#cgo linux LDFLAGS: -ltux -lfml32 -ltmib -lengine -lpthread
+#cgo linux LDFLAGS: -ltux -lbuft -lfml -lfml32 -ltmib -lengine -ldl -lpthread
 
 #include <stdlib.h>
 #include <string.h>
@@ -75,6 +75,22 @@ func Tpinit(cfg *InitConfig) error {
 // Tpterm leaves the application.
 func Tpterm() error {
 	if C.tpterm() == -1 {
+		return atmiError()
+	}
+	return nil
+}
+
+// Tpopen opens the resource manager associated with the server's group.
+func Tpopen() error {
+	if C.tpopen() == -1 {
+		return atmiError()
+	}
+	return nil
+}
+
+// Tpclose closes the resource manager associated with the server's group.
+func Tpclose() error {
+	if C.tpclose() == -1 {
 		return atmiError()
 	}
 	return nil

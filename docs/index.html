@@ -80,10 +80,12 @@ asynchronous calls, global transactions, a server framework, /Q message
 queues, and .TMIB administration. FML32 buffers are Go maps, not a
 custom struct hierarchy.</p>
 
-<p>The same Go code compiles against Oracle Tuxedo 12.x and 22.1 and
-against <a href="https://fuxedo.io/">Fuxedo</a>, the open source
-alternative to Oracle Tuxedo. A single codebase can serve Oracle
-deployments and license-free Fuxedo deployments.</p>
+<p>Built and tested against Oracle Tuxedo 12.2.2 and 22.1 first: unit
+tests and the end-to-end demo (STRING and FML32 calls, transactions,
+async calls, /Q queues, and .TMIB) run against real Oracle domains. The
+same Go code also builds and runs unchanged against
+<a href="https://fuxedo.io/">Fuxedo</a>, the open source alternative to
+Oracle Tuxedo.</p>
 
 <h2>FML32 as Go maps</h2>
 
@@ -189,6 +191,7 @@ func main() {
 <li>Server: <code>Run</code>, <code>Tpadvertise</code>, <code>Tpadvertisex</code>, <code>Tpunadvertise</code></li>
 <li>Queues: <code>Tpenqueue</code>, <code>Tpdequeue</code> with <code>Qctl</code></li>
 <li>Administration: <code>Tpadmcall</code> and <code>.TMIB</code></li>
+<li>Resource manager: <code>Tpopen</code>, <code>Tpclose</code></li>
 <li>Field tables: <code>Fldid32</code>, <code>Fname32</code>, <code>Fmkfldid32</code>, <code>Fldtype32</code>, <code>Fldno32</code>, <code>Fboolev32</code></li>
 </ul>
 
@@ -196,8 +199,10 @@ func main() {
 
 <p>Set <code>TUXDIR</code> to your Tuxedo or Fuxedo installation, then run
 <code>make check</code> for unit tests and <code>make demo</code> for an
-end-to-end domain test. Verified on Linux with Go 1.22+; AIX and Solaris
-builds are unverified until tested on those systems.</p>
+end-to-end domain test against real Oracle Tuxedo 12.2.2 or 22.1, or
+Fuxedo. On 22.1 the Makefile adds <code>-ltirpc</code> automatically.
+Verified on Linux with Go 1.22+; AIX and Solaris builds are unverified
+until tested on those systems.</p>
 
 <footer>
 tuxedo-go is released under the MIT license. Oracle Tuxedo is a

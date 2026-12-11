@@ -59,4 +59,14 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Println(qreply.(tuxedo.Fml32)["fld_string"])
+
+	mib, err := tuxedo.Tpcall(".TMIB", map[string]any{
+		"TA_CLASS":     "T_SERVER",
+		"TA_OPERATION": "GET",
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	servers := mib.(tuxedo.Fml32)["TA_SRVID"]
+	fmt.Println("tmib servers:", len(servers))
 }

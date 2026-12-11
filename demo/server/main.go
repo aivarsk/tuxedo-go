@@ -12,6 +12,10 @@ import (
 type Server struct{}
 
 func (Server) Tpsvrinit(args []string) int {
+	if err := tuxedo.Tpopen(); err != nil {
+		log.Println("tpopen:", err)
+		return 1
+	}
 	if err := tuxedo.Tpadvertise("TOUPPER"); err != nil {
 		log.Println("advertise:", err)
 		return 1

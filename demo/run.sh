@@ -3,7 +3,7 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 WORK=$(mktemp -d "$HERE/scratch.XXXXXX")
-trap 'tmshutdown -y >/dev/null 2>&1 || true; tmipcrm -y >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
+trap 'if (( $? != 0 )); then tail -20 "$WORK"/ULOG.* 2>/dev/null; fi; tmshutdown -y >/dev/null 2>&1 || true; tmipcrm -y >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
 
 if [[ -z "${TUXDIR:-}" ]]; then
   echo "TUXDIR is not set" >&2; exit 1
@@ -13,20 +13,30 @@ export PATH="$TUXDIR/bin:$PATH"
 export LD_LIBRARY_PATH="$TUXDIR/lib:${LD_LIBRARY_PATH:-}"
 export CGO_CFLAGS="-I$TUXDIR/include"
 export CGO_LDFLAGS="-L$TUXDIR/lib -Wl,-rpath,$TUXDIR/lib"
+if [[ -f "$TUXDIR/lib/libtirpc.so" ]]; then
+  CGO_LDFLAGS="$CGO_LDFLAGS -ltirpc"
+  export CGO_LDFLAGS
+fi
 
 HOST=$(hostname)
+IPCKEY=$(( (RANDOM % 20000) + 40000 ))
+QMKEY=$(( (RANDOM % 20000) + 55000 ))
 export TUXCONFIG="$WORK/tuxconfig"
 export QMCONFIG="$WORK/QUE"
+if [[ -x "$TUXDIR/bin/fux" ]]; then
+  mkdir -p "$QMCONFIG"
+fi
 export APPDIR="$WORK"
 echo "QMCONFIG=$QMCONFIG" > "$WORK/env"
-export FLDTBLDIR32="$(cd "$HERE/../testdata" && pwd -P)"
-export FIELDTBLS32="fields"
+export FLDTBLDIR32="$(cd "$HERE/../testdata" && pwd -P):$TUXDIR/udataobj"
+export FIELDTBLS32="fields,Usysfl32,tpadm"
 export FIELDTBLS="fields"
 
 cat > "$WORK/ubb" <<EOF
 *RESOURCES
-IPCKEY 45678
+IPCKEY $IPCKEY
 MASTER fuxapp
+SECURITY NONE
 MODEL SHM
 LDBAL N
 BLOCKTIME 3
@@ -36,7 +46,7 @@ BLOCKTIME 3
 
 *GROUPS
 G1 LMID=fuxapp GRPNO=1 TMSNAME=TMS TMSCOUNT=2
-QGROUP1 LMID=fuxapp GRPNO=2 OPENINFO="TUXEDO/QM:$QMCONFIG:QSPACE"
+QGROUP1 LMID=fuxapp GRPNO=2 TMSNAME=TMS_QM TMSCOUNT=2 OPENINFO="TUXEDO/QM:$QMCONFIG:QSPACE"
 
 *SERVERS
 goserver SRVGRP=G1 SRVID=1
@@ -50,10 +60,19 @@ EOF
 go build -o "$WORK/goserver" "$HERE/server"
 go build -o "$WORK/goclient" "$HERE/client"
 
-mkdir -p "$WORK/tlog"
 tmloadcf -y "$WORK/ubb"
+tmadmin <<EOF
+crdl -z "$WORK/tlog" -b 500
+crlog -m fuxapp
+EOF
+if [[ -x "$TUXDIR/bin/fux" ]]; then
+  QM_INIT=""
+else
+  QM_INIT="crdl $QMCONFIG 0 2000"
+fi
 qmadmin <<EOF
-qspacecreate QSPACE 63890 400 2 20 20 2 "" y 16
+$QM_INIT
+qspacecreate QSPACE $QMKEY 400 2 20 20 2 "" y 16
 qopen QSPACE
 qcreate QNAME time none 1 1 100% 0% ""
 EOF
