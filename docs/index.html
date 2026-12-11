@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tuxedo-go - Go bindings for Oracle Tuxedo: tpcall, tpacall, FML32, XATMI</title>
-<meta name="description" content="Write Oracle Tuxedo clients and servers in Go. XATMI calls: Tpcall, Tpacall, Tpgetrply, Tpbegin, Tpcommit, Tpenqueue, Tpdequeue, Tpadvertise, Tpadmcall, FML32 buffers as Go maps. Works with Oracle Tuxedo 12.x and 22.1, and with the open source Fuxedo.">
-<meta name="keywords" content="Oracle Tuxedo Go, Tuxedo Go bindings, tpcall golang, tpacall, XATMI go, FML32 go, tpbegin tpcommit, tpenqueue tpdequeue, tpadvertise, tpadmcall, tpinit tpterm, Tuxedo server golang, Fuxedo go">
+<meta name="description" content="Write Oracle Tuxedo clients and servers in Go. XATMI calls: Tpcall, Tpacall, Tpgetrply, Tpbegin, Tpcommit, Tpenqueue, Tpdequeue, Tpadvertise, Tpadmcall, FML32 buffers as Go maps. Works with Oracle Tuxedo 12.x and 22.1.">
+<meta name="keywords" content="Oracle Tuxedo Go, Tuxedo Go bindings, tpcall golang, tpacall, XATMI go, FML32 go, tpbegin tpcommit, tpenqueue tpdequeue, tpadvertise, tpadmcall, tpinit tpterm, Tuxedo server golang">
 <link rel="canonical" href="https://aivarsk.com/tuxedo-go/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tuxedo-go">
 <meta property="og:url" content="https://aivarsk.com/tuxedo-go/">
 <meta property="og:title" content="tuxedo-go - Go bindings for Oracle Tuxedo">
-<meta property="og:description" content="Write Tuxedo clients and servers in Go. Tpcall, Tpacall, Tpbegin, Tpenqueue, FML32 as Go maps. Works with Oracle Tuxedo 12.x/22.1 and Fuxedo.">
+<meta property="og:description" content="Write Tuxedo clients and servers in Go. Tpcall, Tpacall, Tpbegin, Tpenqueue, FML32 as Go maps. Works with Oracle Tuxedo 12.x/22.1.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="tuxedo-go - Go bindings for Oracle Tuxedo">
-<meta name="twitter:description" content="The XATMI API from Go: Tpcall, Tpacall, Tpbegin, FML32 maps, /Q queues, MIB administration. Oracle Tuxedo and Fuxedo.">
+<meta name="twitter:description" content="The XATMI API from Go: Tpcall, Tpacall, Tpbegin, FML32 maps, /Q queues, MIB administration. Oracle Tuxedo.">
 <meta name="theme-color" content="#e9e4d3">
 <script type="application/ld+json">
 {
@@ -22,7 +22,7 @@
   "@type": "SoftwareSourceCode",
   "name": "tuxedo-go",
   "alternateName": "Go bindings for Oracle Tuxedo",
-  "description": "Go bindings for writing Oracle Tuxedo clients and servers: Tpcall, Tpacall, Tpgetrply, Tpbegin, Tpcommit, Tpabort, Tpenqueue, Tpdequeue, Tpadvertise, Tpadvertisex, Tpadmcall, Tpinit, Tpterm, FML32 buffers mapped to Go maps. Works with Oracle Tuxedo 12.x and 22.1 and with the open source Fuxedo.",
+  "description": "Go bindings for writing Oracle Tuxedo clients and servers: Tpcall, Tpacall, Tpgetrply, Tpbegin, Tpcommit, Tpabort, Tpenqueue, Tpdequeue, Tpadvertise, Tpadvertisex, Tpadmcall, Tpinit, Tpterm, FML32 buffers mapped to Go maps. Works with Oracle Tuxedo 12.x and 22.1.",
   "url": "https://aivarsk.com/tuxedo-go/",
   "codeRepository": "https://github.com/aivarsk/tuxedo-go",
   "license": "https://opensource.org/licenses/MIT",
@@ -79,12 +79,9 @@ asynchronous calls, global transactions, a server framework, /Q message
 queues, and .TMIB administration. FML32 buffers are Go maps, not a
 custom struct hierarchy.</p>
 
-<p>Built and tested against Oracle Tuxedo 12.2.2 and 22.1 first: unit
-tests and the end-to-end demo (STRING and FML32 calls, transactions,
-async calls, /Q queues, and .TMIB) run against real Oracle domains. The
-same Go code also builds and runs unchanged against
-<a href="https://fuxedo.io/">Fuxedo</a>, the open source alternative to
-Oracle Tuxedo.</p>
+<p>Built and tested against Oracle Tuxedo 12.2.2 and 22.1: unit tests
+and the end-to-end demo (STRING and FML32 calls, transactions, async
+calls, /Q queues, and .TMIB) run against real Oracle domains.</p>
 
 <h2>FML32 as Go maps</h2>
 
@@ -196,10 +193,11 @@ func main() {
 
 <h2>Building</h2>
 
-<p>Set <code>TUXDIR</code> to your Tuxedo or Fuxedo installation, then run
+<p>Set <code>TUXDIR</code> to your Oracle Tuxedo installation, then run
 <code>make check</code> for unit tests and <code>make demo</code> for an
-end-to-end domain test against real Oracle Tuxedo 12.2.2 or 22.1, or
-Fuxedo. On 22.1 the Makefile adds <code>-ltirpc</code> automatically.
+end-to-end domain test against Oracle Tuxedo 12.2.2 or 22.1. On 22.1
+the Makefile adds <code>-ltirpc</code> automatically. The same code also
+builds and runs unchanged against <a href="https://fuxedo.io/">Fuxedo</a>.
 Verified on Linux with Go 1.22+; AIX and Solaris builds are unverified
 until tested on those systems.</p>
 
