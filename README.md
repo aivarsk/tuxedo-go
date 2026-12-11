@@ -51,7 +51,7 @@ Other buffers: `string` maps to/from `STRING`, `[]byte` maps to/from
 ## Building and testing
 
 ```sh
-export TUXDIR=/path/to/tuxedo-or-fuxedo
+export TUXDIR=/path/to/tuxedo
 make check     # unit tests
 make demo      # end-to-end domain: tmboot, calls, tx, queues, tmshutdown
 ```
