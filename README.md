@@ -18,9 +18,7 @@ Builds against Oracle Tuxedo 12.2.x and 22.1, and against
 [Fuxedo](https://fuxedo.io). Unit tests and the end-to-end demo
 (STRING and FML32 calls, transactions, async calls, /Q queues, and
 .TMIB) pass on Oracle Tuxedo 12.2.2, Oracle Tuxedo 22.1, and Fuxedo.
-Verified on Linux with Go 1.22+ and GCC via cgo. Oracle Tuxedo also
-runs on IBM AIX and Oracle Solaris; those builds are unverified here
-until tested on those systems.
+Verified on Linux with Go 1.22+ and GCC via cgo.
 
 ## Fuxedo: the open source alternative
 

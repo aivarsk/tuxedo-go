@@ -28,7 +28,7 @@
   "license": "https://opensource.org/licenses/MIT",
   "programmingLanguage": ["Go"],
   "applicationCategory": "Transaction processing middleware bindings",
-  "operatingSystem": ["Linux", "IBM AIX", "Oracle Solaris"],
+  "operatingSystem": "Linux",
   "isBasedOn": "X/Open XATMI specification"
 }
 </script>
@@ -198,8 +198,7 @@ func main() {
 end-to-end domain test against Oracle Tuxedo 12.2.2 or 22.1. On 22.1
 the Makefile adds <code>-ltirpc</code> automatically. The same code also
 builds and runs unchanged against <a href="https://fuxedo.io/">Fuxedo</a>.
-Verified on Linux with Go 1.22+; AIX and Solaris builds are unverified
-until tested on those systems.</p>
+Verified on Linux with Go 1.22+.</p>
 
 <footer>
 tuxedo-go is released under the MIT license. Oracle Tuxedo is a
