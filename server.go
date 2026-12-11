@@ -19,13 +19,20 @@ type SvcInfo struct {
 	Data any
 }
 
-// Reply is the result of a Go service method. Rcode is TPSUCCESS,
-// TPFAIL, or TPEXIT; AppRet is the application return code; Data may be
-// nil, string, []byte, Fml32, or map[string]any.
-type Reply struct {
-	Data   any
-	Rcode  int32
-	AppRet int
+// Tpreturn finishes the current service call with (rval, rcode, data),
+// matching tpreturn's return code, application return code, and reply
+// buffer. data may be nil, string, []byte, Fml32, or map[string]any.
+// It is recorded on the dispatch thread and sent when the service
+// method returns; calling it twice in one dispatch is an error.
+func Tpreturn(rval, rcode int, data any) error {
+	outp, outlen, err := Pack(data)
+	if err != nil {
+		return err
+	}
+	if C.tux_go_ret_set(C.int(rval), C.long(rcode), outp, outlen) == -1 {
+		return fmt.Errorf("Tpreturn called twice in one service call")
+	}
+	return nil
 }
 
 var (
@@ -39,10 +46,9 @@ var (
 //	Tpsvrinit(args []string) int
 //	Tpsvrdone()
 //
-// Service methods are looked up by service name:
+// Service methods are looked up by service name and call Tpreturn:
 //
-//	SVCNAME(info *tuxedo.SvcInfo) tuxedo.Reply
-//	SVCNAME(info *tuxedo.SvcInfo) (any, int32, int)
+//	SVCNAME(info *tuxedo.SvcInfo)
 func Run(server any, args []string) error {
 	if server == nil {
 		return fmt.Errorf("nil server")
@@ -134,49 +140,28 @@ func tuxGoSvrdone() {
 
 //export tuxGoSvc
 func tuxGoSvc(raw *C.TPSVCINFO) {
+	C.tux_go_ret_begin()
 	name := C.GoString(&raw.name[0])
 	data, err := Unpack(raw.data, raw.len)
 	if err != nil {
 		C.tux_return(C.TPFAIL, 0, nil, 0, raw)
 		return
 	}
-	reply := Reply{Rcode: C.TPFAIL}
 	serverMu.RLock()
 	srv := serverObj
 	serverMu.RUnlock()
 	if srv != nil {
 		method := reflect.ValueOf(srv).MethodByName(name)
-		if method.IsValid() {
-			mt := method.Type()
-			if mt.NumIn() == 1 && mt.NumOut() >= 1 && mt.NumOut() <= 3 {
-				res := method.Call([]reflect.Value{reflect.ValueOf(&SvcInfo{Name: name, Data: data})})
-				reply = decodeReply(res)
-			}
+		if method.IsValid() && method.Type().NumIn() == 1 {
+			method.Call([]reflect.Value{reflect.ValueOf(&SvcInfo{Name: name, Data: data})})
 		}
 	}
-	outp, outlen, err := Pack(reply.Data)
-	if err != nil {
-		outp, outlen = nil, 0
-		reply.Rcode = C.TPFAIL
+	var rcode C.int
+	var appret C.long
+	var outp *C.char
+	var outlen C.long
+	if C.tux_go_ret_take(&rcode, &appret, &outp, &outlen) == 0 {
+		rcode = C.TPFAIL
 	}
-	C.tux_return(C.int(reply.Rcode), C.long(reply.AppRet), outp, outlen, raw)
-}
-
-func decodeReply(res []reflect.Value) Reply {
-	if len(res) == 1 {
-		if r, ok := res[0].Interface().(Reply); ok {
-			return r
-		}
-	}
-	out := Reply{Rcode: C.TPFAIL}
-	if len(res) >= 1 {
-		out.Data = res[0].Interface()
-	}
-	if len(res) >= 2 {
-		out.Rcode = int32(res[1].Int())
-	}
-	if len(res) == 3 {
-		out.AppRet = int(res[2].Int())
-	}
-	return out
+	C.tux_return(rcode, appret, outp, outlen, raw)
 }

@@ -132,13 +132,13 @@ func main() {
 	}
 	defer tuxedo.Tpterm()
 
-	out, err := tuxedo.Tpcall("TOUPPER", "Hello, world!")
+	rval, rcode, out, err := tuxedo.Tpcall("TOUPPER", "Hello, world!")
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(out.(string))
+	fmt.Println(rval, rcode, out.(string))
 
-	reply, err := tuxedo.Tpcall("ECHO_FML", map[string]any{
+	_, _, reply, err := tuxedo.Tpcall("ECHO_FML", map[string]any{
 		"fld_long":   int64(42),
 		"fld_string": []any{"first", "second"},
 	})
@@ -160,11 +160,8 @@ func (Server) Tpsvrinit(args []string) int {
 	return 0
 }
 
-func (Server) TOUPPER(info *tuxedo.SvcInfo) tuxedo.Reply {
-	return tuxedo.Reply{
-		Data:  strings.ToUpper(info.Data.(string)),
-		Rcode: tuxedo.TPSUCCESS,
-	}
+func (Server) TOUPPER(info *tuxedo.SvcInfo) {
+	tuxedo.Tpreturn(tuxedo.TPSUCCESS, 0, strings.ToUpper(info.Data.(string)))
 }
 
 func main() {
@@ -173,10 +170,11 @@ func main() {
 	}
 }</code></pre>
 
-<p>Service methods are looked up by service name. They return either a
-<code>tuxedo.Reply</code> or <code>(any, int32, int)</code> for
-<code>(data, rcode, appret)</code>. <code>Tpsvrinit</code> and
-<code>Tpsvrdone</code> are optional.</p>
+<p>Service methods are looked up by service name and finish with
+<code>tuxedo.Tpreturn(rval, rcode, data)</code>. <code>Tpcall</code> and
+<code>Tpgetrply</code> return <code>(rval, rcode, data, err)</code>;
+<code>Tpacall</code> returns <code>(cd, err)</code>.
+<code>Tpsvrinit</code> and <code>Tpsvrdone</code> are optional.</p>
 
 <h2>Supported API</h2>
 

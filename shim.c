@@ -54,3 +54,44 @@ void tux_return(int rcode, long appret, char *data, long len,
                 TPSVCINFO *svcinfo) {
   tpreturn(rcode, appret, data, len, 0);
 }
+
+static __thread int go_ret_called;
+static __thread int go_ret_rcode;
+static __thread long go_ret_appret;
+static __thread char *go_ret_data;
+static __thread long go_ret_len;
+
+void tux_go_ret_begin(void) {
+  if (go_ret_data != NULL) {
+    tpfree(go_ret_data);
+    go_ret_data = NULL;
+  }
+  go_ret_called = 0;
+  go_ret_rcode = TPFAIL;
+  go_ret_appret = 0;
+  go_ret_len = 0;
+}
+
+int tux_go_ret_set(int rcode, long appret, char *data, long len) {
+  if (go_ret_called) {
+    if (data != NULL) tpfree(data);
+    return -1;
+  }
+  go_ret_called = 1;
+  go_ret_rcode = rcode;
+  go_ret_appret = appret;
+  go_ret_data = data;
+  go_ret_len = len;
+  return 0;
+}
+
+int tux_go_ret_take(int *rcode, long *appret, char **data, long *len) {
+  if (!go_ret_called) return 0;
+  *rcode = go_ret_rcode;
+  *appret = go_ret_appret;
+  *data = go_ret_data;
+  *len = go_ret_len;
+  go_ret_data = NULL;
+  go_ret_called = 0;
+  return 1;
+}

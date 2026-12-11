@@ -12,6 +12,8 @@ the XATMI "good parts" as native Go values, without writing C.
 - FML32 buffers as maps, with nested buffers and multiple occurrences
 - `/Q` queues: `Tpenqueue`, `Tpdequeue` with `Qctl`
 - Administration: `Tpadmcall` and `.TMIB`
+- Return tuple: `Tpcall` and `Tpgetrply` return `(rval, rcode, data, err)`;
+  `Tpacall` returns `(cd, err)`
 - Resource manager: `Tpopen`, `Tpclose`
 
 ## Supported platforms
@@ -88,14 +90,14 @@ func main() {
 	}
 	defer tuxedo.Tpterm()
 
-	out, err := tuxedo.Tpcall("TOUPPER", "Hello, world!")
+	rval, rcode, out, err := tuxedo.Tpcall("TOUPPER", "Hello, world!")
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(out.(string))
+	fmt.Println(rval, rcode, out.(string))
 
 	// Flat map input is normalized to Fml32 on the reply.
-	reply, err := tuxedo.Tpcall("ECHO_FML", map[string]any{
+	_, _, reply, err := tuxedo.Tpcall("ECHO_FML", map[string]any{
 		"fld_long":   int64(42),
 		"fld_string": []any{"first", "second"},
 	})
@@ -106,6 +108,11 @@ func main() {
 	fmt.Println(f["fld_long"], f["fld_string"])
 }
 ```
+
+`Tpcall` and `Tpgetrply` return `(rval, rcode, data, err)`. When a
+service returns `TPFAIL`, `rval` is `TPFAIL`, `rcode` and `data` still
+carry the service's reply, and `err` is the `TPESVCFAIL` error.
+`Tpacall` returns `(cd, err)`; `Tpgetrply` collects the reply.
 
 ## Server example
 
@@ -123,17 +130,17 @@ import (
 type Server struct{}
 
 func (Server) Tpsvrinit(args []string) int {
+	if err := tuxedo.Tpopen(); err != nil {
+		return 1
+	}
 	if err := tuxedo.Tpadvertise("TOUPPER"); err != nil {
 		return 1
 	}
 	return 0
 }
 
-func (Server) TOUPPER(info *tuxedo.SvcInfo) tuxedo.Reply {
-	return tuxedo.Reply{
-		Data:  strings.ToUpper(info.Data.(string)),
-		Rcode: tuxedo.TPSUCCESS,
-	}
+func (Server) TOUPPER(info *tuxedo.SvcInfo) {
+	tuxedo.Tpreturn(tuxedo.TPSUCCESS, 0, strings.ToUpper(info.Data.(string)))
 }
 
 func main() {
@@ -143,8 +150,9 @@ func main() {
 }
 ```
 
-A service method can also return `(any, int32, int)` for `(data, rcode, appret)`.
-Lifecycle methods `Tpsvrinit([]string) int` and `Tpsvrdone()` are optional.
+Service methods are `func(*tuxedo.SvcInfo)` and finish by calling
+`tuxedo.Tpreturn(rval, rcode, data)` (safe across dispatch threads).
+`Tpsvrinit([]string) int` and `Tpsvrdone()` are optional.
 
 ## CI
 

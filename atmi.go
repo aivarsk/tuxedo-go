@@ -8,6 +8,8 @@ package tuxedo
 #include <atmi.h>
 #include "shim.h"
 
+static long tux_get_tpurcode(void) { return tpurcode; }
+
 static int tux_tpinit(const char *usr, const char *clt, const char *pwd,
                       const char *grp, long flags) {
   TPINIT *init = (TPINIT *)tpalloc("TPINIT", NULL, TPINITNEED(0));
@@ -25,7 +27,7 @@ static int tux_tpinit(const char *usr, const char *clt, const char *pwd,
 */
 import "C"
 
-// Service return codes for tpreturn and server Reply values.
+// Service return codes for Tpreturn and Tpcall/Tpgetrply.
 const (
 	TPFAIL    = 0x00000001
 	TPSUCCESS = 0x00000002
@@ -154,16 +156,20 @@ func defaultOutType(data any) string {
 	}
 }
 
-// Tpcall invokes svc synchronously. data may be a string (STRING),
-// []byte (CARRAY), Fml32, or map[string]any (flat FML32). outType
-// optionally overrides the reply buffer type; by default it follows
-// the request buffer type, or FML32 when data is nil.
-func Tpcall(svc string, data any, outType ...string) (any, error) {
+// Tpcall invokes svc synchronously and returns (rval, rcode, odata,
+// err). rval is TPSUCCESS or TPFAIL, rcode is the service's application
+// return code (tpurcode), and odata is the reply buffer. data may be a
+// string (STRING), []byte (CARRAY), Fml32, or map[string]any (flat
+// FML32). outType optionally overrides the reply buffer type; by
+// default it follows the request buffer type, or FML32 when data is
+// nil. When the service returns TPFAIL, odata and rcode carry the
+// service's reply alongside the TPESVCFAIL error.
+func Tpcall(svc string, data any, outType ...string) (rval int, rcode int, odata any, err error) {
 	cs := C.CString(svc)
 	defer freeC(cs)
 	inp, inlen, err := Pack(data)
 	if err != nil {
-		return nil, err
+		return TPFAIL, 0, nil, err
 	}
 	defer freeBuffer(inp)
 
@@ -175,16 +181,27 @@ func Tpcall(svc string, data any, outType ...string) (any, error) {
 	defer freeC(cotype)
 	outp := C.tux_tpalloc_type(cotype)
 	if outp == nil {
-		return nil, atmiError()
+		return TPFAIL, 0, nil, atmiError()
 	}
 	defer freeBuffer(outp)
 	outlen := C.long(1024)
 
 	rc := C.tpcall(cs, inp, inlen, &outp, &outlen, 0)
-	if rc == -1 {
-		return nil, atmiError()
+	if rc == -1 && C.tux_get_tperrno() != C.TPESVCFAIL {
+		return TPFAIL, 0, nil, atmiError()
 	}
-	return Unpack(outp, outlen)
+	callErr := error(nil)
+	rval = TPSUCCESS
+	if rc == -1 {
+		rval = TPFAIL
+		callErr = atmiError()
+	}
+	rcode = int(C.tux_get_tpurcode())
+	odata, err = Unpack(outp, outlen)
+	if err != nil {
+		return rval, rcode, nil, err
+	}
+	return rval, rcode, odata, callErr
 }
 
 // Tpacall sends an asynchronous request and returns the call descriptor.
@@ -203,9 +220,10 @@ func Tpacall(svc string, data any, flags int64) (int, error) {
 	return int(cd), nil
 }
 
-// Tpgetrply collects the reply for cd, updating *cd as the platform
-// does. outType defaults to FML32.
-func Tpgetrply(cd *int, flags int64, outType ...string) (any, error) {
+// Tpgetrply collects the reply for cd, returning the same
+// (rval, rcode, odata, err) tuple as Tpcall and updating *cd as the
+// platform does. outType defaults to FML32.
+func Tpgetrply(cd *int, flags int64, outType ...string) (rval int, rcode int, odata any, err error) {
 	otype := "FML32"
 	if len(outType) > 0 && outType[0] != "" {
 		otype = outType[0]
@@ -214,7 +232,7 @@ func Tpgetrply(cd *int, flags int64, outType ...string) (any, error) {
 	defer freeC(cotype)
 	outp := C.tux_tpalloc_type(cotype)
 	if outp == nil {
-		return nil, atmiError()
+		return TPFAIL, 0, nil, atmiError()
 	}
 	defer freeBuffer(outp)
 	outlen := C.long(1024)
@@ -222,10 +240,21 @@ func Tpgetrply(cd *int, flags int64, outType ...string) (any, error) {
 	ccd := C.int(*cd)
 	rc := C.tpgetrply(&ccd, &outp, &outlen, C.long(flags))
 	*cd = int(ccd)
-	if rc == -1 {
-		return nil, atmiError()
+	if rc == -1 && C.tux_get_tperrno() != C.TPESVCFAIL {
+		return TPFAIL, 0, nil, atmiError()
 	}
-	return Unpack(outp, outlen)
+	callErr := error(nil)
+	rval = TPSUCCESS
+	if rc == -1 {
+		rval = TPFAIL
+		callErr = atmiError()
+	}
+	rcode = int(C.tux_get_tpurcode())
+	odata, err = Unpack(outp, outlen)
+	if err != nil {
+		return rval, rcode, nil, err
+	}
+	return rval, rcode, odata, callErr
 }
 
 // Tpcancel abandons an outstanding asynchronous call.

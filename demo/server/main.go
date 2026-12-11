@@ -16,13 +16,11 @@ func (Server) Tpsvrinit(args []string) int {
 		log.Println("tpopen:", err)
 		return 1
 	}
-	if err := tuxedo.Tpadvertise("TOUPPER"); err != nil {
-		log.Println("advertise:", err)
-		return 1
-	}
-	if err := tuxedo.Tpadvertise("ECHO_FML"); err != nil {
-		log.Println("advertise:", err)
-		return 1
+	for _, svc := range []string{"TOUPPER", "ECHO_FML", "FAIL_WITH_REPLY"} {
+		if err := tuxedo.Tpadvertise(svc); err != nil {
+			log.Println("advertise:", err)
+			return 1
+		}
 	}
 	return 0
 }
@@ -31,13 +29,16 @@ func (Server) Tpsvrdone() {
 	fmt.Println("server shutdown")
 }
 
-func (Server) TOUPPER(info *tuxedo.SvcInfo) tuxedo.Reply {
-	return tuxedo.Reply{Data: strings.ToUpper(info.Data.(string)), Rcode: tuxedo.TPSUCCESS}
+func (Server) TOUPPER(info *tuxedo.SvcInfo) {
+	tuxedo.Tpreturn(tuxedo.TPSUCCESS, 0, strings.ToUpper(info.Data.(string)))
 }
 
-func (Server) ECHO_FML(info *tuxedo.SvcInfo) (any, int32, int) {
-	f := info.Data.(tuxedo.Fml32)
-	return f, tuxedo.TPSUCCESS, 0
+func (Server) ECHO_FML(info *tuxedo.SvcInfo) {
+	tuxedo.Tpreturn(tuxedo.TPSUCCESS, 0, info.Data.(tuxedo.Fml32))
+}
+
+func (Server) FAIL_WITH_REPLY(info *tuxedo.SvcInfo) {
+	tuxedo.Tpreturn(tuxedo.TPFAIL, 42, "business rejected")
 }
 
 func main() {
