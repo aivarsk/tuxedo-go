@@ -20,13 +20,6 @@ Builds against Oracle Tuxedo 12.2.x and 22.1, and against
 .TMIB) pass on Oracle Tuxedo 12.2.2, Oracle Tuxedo 22.1, and Fuxedo.
 Verified on Linux with Go 1.22+ and GCC via cgo.
 
-## Fuxedo: the open source alternative
-
-The same package works unchanged with [Fuxedo](https://fuxedo.io), the
-open source alternative to Oracle Tuxedo. Point `TUXDIR` at the Fuxedo
-installation and build the same way. One Go codebase can serve Oracle
-Tuxedo deployments and Fuxedo deployments alike.
-
 ## FML32 mapping
 
 Two shapes are supported, matching the Python dict convention:
