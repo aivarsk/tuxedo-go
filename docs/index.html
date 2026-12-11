@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tuxedo-go - Go bindings for Oracle Tuxedo: tpcall, tpacall, FML32, XATMI</title>
+<meta name="description" content="Write Oracle Tuxedo clients and servers in Go. XATMI calls: Tpcall, Tpacall, Tpgetrply, Tpbegin, Tpcommit, Tpenqueue, Tpdequeue, Tpadvertise, Tpadmcall, FML32 buffers as Go maps. Works with Oracle Tuxedo 12.x and 22.1, and with the open source Fuxedo.">
+<meta name="keywords" content="Oracle Tuxedo Go, Tuxedo Go bindings, tpcall golang, tpacall, XATMI go, FML32 go, tpbegin tpcommit, tpenqueue tpdequeue, tpadvertise, tpadmcall, tpinit tpterm, Tuxedo server golang, Fuxedo go">
+<link rel="canonical" href="https://aivarsk.com/tuxedo-go/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tuxedo-go">
+<meta property="og:url" content="https://aivarsk.com/tuxedo-go/">
+<meta property="og:title" content="tuxedo-go - Go bindings for Oracle Tuxedo">
+<meta property="og:description" content="Write Tuxedo clients and servers in Go. Tpcall, Tpacall, Tpbegin, Tpenqueue, FML32 as Go maps. Works with Oracle Tuxedo 12.x/22.1 and Fuxedo.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="tuxedo-go - Go bindings for Oracle Tuxedo">
+<meta name="twitter:description" content="The XATMI API from Go: Tpcall, Tpacall, Tpbegin, FML32 maps, /Q queues, MIB administration. Oracle Tuxedo and Fuxedo.">
+<meta name="theme-color" content="#e9e4d3">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "tuxedo-go",
+  "alternateName": "Go bindings for Oracle Tuxedo",
+  "description": "Go bindings for writing Oracle Tuxedo clients and servers: Tpcall, Tpacall, Tpgetrply, Tpbegin, Tpcommit, Tpabort, Tpenqueue, Tpdequeue, Tpadvertise, Tpadvertisex, Tpadmcall, Tpinit, Tpterm, FML32 buffers mapped to Go maps. Works with Oracle Tuxedo 12.x and 22.1 and with the open source Fuxedo.",
+  "url": "https://aivarsk.com/tuxedo-go/",
+  "codeRepository": "https://github.com/aivarsk/tuxedo-go",
+  "license": "https://opensource.org/licenses/MIT",
+  "programmingLanguage": ["Go"],
+  "applicationCategory": "Transaction processing middleware bindings",
+  "operatingSystem": ["Linux", "IBM AIX", "Oracle Solaris"],
+  "isBasedOn": "X/Open XATMI specification"
+}
+</script>
+<style>
+  body { background: #e9e4d3;
+         font-family: Georgia, 'Times New Roman', serif; color: #1a1a1a;
+         margin: 0; padding: 2.5em 1.2em; line-height: 1.55; }
+  .page { max-width: 46em; margin: 0 auto; background: #fbf7ea;
+          border: 1px solid #8f8871;
+          box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #b3ab90,
+                      3px 3px 0 rgba(0,0,0,0.12);
+          padding: 2.2em 2.6em; }
+  h1 { text-align: center; margin-bottom: 0; font-size: 2em; color: #14120c;
+       font-family: 'Courier New', monospace; }
+  .tagline { text-align: center; font-style: italic; color: #5c5540;
+             margin-top: 0.2em; font-family: 'Courier New', monospace; }
+  h2 { font-size: 0.95em; margin-top: 2em;
+       font-family: 'Courier New', monospace; font-weight: bold;
+       border-bottom: 1px solid #c9c0a4; padding-bottom: 0.25em; }
+  pre { background: #efead9; border: 1px solid #b3ab90; padding: 1em;
+        overflow-x: auto; font-family: 'Courier New', monospace;
+        font-size: 0.85em; line-height: 1.4; }
+  code { font-family: 'Courier New', monospace; font-size: 0.92em; }
+  p code, li code { background: #efead9; padding: 0 0.2em; }
+  a { color: #2c4a7c; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
+  td, th { border: 1px solid #c9c0a4; padding: 0.35em 0.6em; text-align: left; }
+  .nav { text-align: center; margin: 0 0 1.2em; font-family: 'Courier New', monospace; font-size: 0.9em; }
+  .nav a { margin: 0 0.5em; text-decoration: none; }
+  footer { margin-top: 2.2em; padding-top: 1em; border-top: 1px solid #c9c0a4;
+           font-size: 0.88em; color: #5c5540; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Tuxedo-Go</h1>
+<p class="tagline">Oracle Tuxedo clients and servers in Go</p>
+
+<nav class="nav">
+<a href="https://aivarsk.com/tuxedo-python/">Tuxedo-Python</a>
+<a href="https://fuxedo.io/">Fuxedo</a>
+<a href="https://github.com/aivarsk/tuxedo-go">GitHub</a>
+</nav>
+
+<p>Go bindings for writing Oracle Tuxedo clients and servers. The package
+covers the XATMI "good parts" with native Go values: synchronous and
+asynchronous calls, global transactions, a server framework, /Q message
+queues, and .TMIB administration. FML32 buffers are Go maps, not a
+custom struct hierarchy.</p>
+
+<p>The same Go code compiles against Oracle Tuxedo 12.x and 22.1 and
+against <a href="https://fuxedo.io/">Fuxedo</a>, the open source
+alternative to Oracle Tuxedo. A single codebase can serve Oracle
+deployments and license-free Fuxedo deployments.</p>
+
+<h2>FML32 as Go maps</h2>
+
+<p>Two shapes are accepted, mirroring the Python dict convention:</p>
+
+<ul>
+<li><strong>Uniform form:</strong> <code>tuxedo.Fml32</code> is
+<code>map[string][]any</code>. Each field name maps to a slice of
+occurrences, so repeated fields keep their order.</li>
+<li><strong>Flat form:</strong> <code>map[string]any</code> is accepted
+as input anywhere an FML32 buffer is expected. A single value becomes
+one occurrence; a <code>[]any</code> value becomes several.
+<code>tuxedo.Normalize</code> converts a flat map to <code>Fml32</code>
+explicitly.</li>
+</ul>
+
+<table>
+<tr><th>FML32 type</th><th>Go value in</th></tr>
+<tr><td>FLD_SHORT</td><td>int16</td></tr>
+<tr><td>FLD_LONG</td><td>int or int64 (always int64 on output)</td></tr>
+<tr><td>FLD_CHAR</td><td>byte</td></tr>
+<tr><td>FLD_FLOAT</td><td>float32</td></tr>
+<tr><td>FLD_DOUBLE</td><td>float64</td></tr>
+<tr><td>FLD_STRING</td><td>string</td></tr>
+<tr><td>FLD_CARRAY</td><td>[]byte</td></tr>
+<tr><td>FLD_FML32</td><td>Fml32 or map[string]any (always Fml32 on output)</td></tr>
+</table>
+
+<p>STRING buffers map to <code>string</code>; CARRAY and X_OCTET map to
+<code>[]byte</code>. A buffer kind is inferred from the Go value, or
+overridden on replies with the optional <code>outType</code> argument.</p>
+
+<h2>Client example</h2>
+
+<pre><code>package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/aivarsk/tuxedo-go"
+)
+
+func main() {
+	if err := tuxedo.Tpinit(nil); err != nil {
+		log.Fatal(err)
+	}
+	defer tuxedo.Tpterm()
+
+	out, err := tuxedo.Tpcall("TOUPPER", "Hello, world!")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(out.(string))
+
+	reply, err := tuxedo.Tpcall("ECHO_FML", map[string]any{
+		"fld_long":   int64(42),
+		"fld_string": []any{"first", "second"},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	f := reply.(tuxedo.Fml32)
+	fmt.Println(f["fld_long"], f["fld_string"])
+}</code></pre>
+
+<h2>Server example</h2>
+
+<pre><code>type Server struct{}
+
+func (Server) Tpsvrinit(args []string) int {
+	if err := tuxedo.Tpadvertise("TOUPPER"); err != nil {
+		return 1
+	}
+	return 0
+}
+
+func (Server) TOUPPER(info *tuxedo.SvcInfo) tuxedo.Reply {
+	return tuxedo.Reply{
+		Data:  strings.ToUpper(info.Data.(string)),
+		Rcode: tuxedo.TPSUCCESS,
+	}
+}
+
+func main() {
+	if err := tuxedo.Run(Server{}, os.Args); err != nil {
+		log.Fatal(err)
+	}
+}</code></pre>
+
+<p>Service methods are looked up by service name. They return either a
+<code>tuxedo.Reply</code> or <code>(any, int32, int)</code> for
+<code>(data, rcode, appret)</code>. <code>Tpsvrinit</code> and
+<code>Tpsvrdone</code> are optional.</p>
+
+<h2>Supported API</h2>
+
+<ul>
+<li>Session: <code>Tpinit</code>, <code>Tpterm</code></li>
+<li>Calls: <code>Tpcall</code>, <code>Tpacall</code>, <code>Tpgetrply</code>, <code>Tpcancel</code></li>
+<li>Transactions: <code>Tpbegin</code>, <code>Tpcommit</code>, <code>Tpabort</code>, <code>Tpgetlev</code></li>
+<li>Blocktime: <code>Tpsblktime</code>, <code>Tpgblktime</code></li>
+<li>Server: <code>Run</code>, <code>Tpadvertise</code>, <code>Tpadvertisex</code>, <code>Tpunadvertise</code></li>
+<li>Queues: <code>Tpenqueue</code>, <code>Tpdequeue</code> with <code>Qctl</code></li>
+<li>Administration: <code>Tpadmcall</code> and <code>.TMIB</code></li>
+<li>Field tables: <code>Fldid32</code>, <code>Fname32</code>, <code>Fmkfldid32</code>, <code>Fldtype32</code>, <code>Fldno32</code>, <code>Fboolev32</code></li>
+</ul>
+
+<h2>Building</h2>
+
+<p>Set <code>TUXDIR</code> to your Tuxedo or Fuxedo installation, then run
+<code>make check</code> for unit tests and <code>make demo</code> for an
+end-to-end domain test. Verified on Linux with Go 1.22+; AIX and Solaris
+builds are unverified until tested on those systems.</p>
+
+<footer>
+tuxedo-go is released under the MIT license. Oracle Tuxedo is a
+trademark of Oracle Corporation; tuxedo-go is an independent project,
+not affiliated with or endorsed by Oracle.
+</footer>
+
+</div>
+</body>
+</html>

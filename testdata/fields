@@ -1,0 +1,12 @@
+*base 100
+fld_short 0 short
+fld_long 1 long
+fld_char 2 char
+fld_double 3 double
+fld_float 4 float
+fld_string 5 string
+fld_carray 6 carray
+fld_fml32 7 fml32
+fld_multi 8 long
+fld_nested_str 9 string
+fld_nested_num 10 long
